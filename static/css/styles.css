@@ -1,0 +1,370 @@
+/* Modern Glassmorphic Email Dashboard Design System */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --bg-primary: #f4f7fe;
+    --bg-surface: #ffffff;
+    --bg-card: rgba(255, 255, 255, 0.85);
+    --text-main: #1b2559;
+    --text-muted: #a3edc;
+    --text-secondary: #707ebe;
+    --primary-color: #4318ff;
+    --primary-hover: #3311db;
+    --primary-light: #f4f0ff;
+    --accent-star: #ffb800;
+    --border-color: #e9edf7;
+    --shadow-sm: 0px 4px 12px rgba(0, 0, 0, 0.03);
+    --shadow-md: 0px 10px 30px rgba(67, 24, 255, 0.08);
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --sidebar-width: 260px;
+}
+
+[data-theme="dark"] {
+    --bg-primary: #0b1437;
+    --bg-surface: #111c44;
+    --bg-card: rgba(17, 28, 68, 0.85);
+    --text-main: #ffffff;
+    --text-muted: #8f9bba;
+    --text-secondary: #a3aedc;
+    --primary-color: #7551ff;
+    --primary-hover: #5d34ff;
+    --primary-light: rgba(117, 81, 255, 0.15);
+    --accent-star: #ffc107;
+    --border-color: #1b254b;
+    --shadow-sm: 0px 4px 12px rgba(0, 0, 0, 0.2);
+    --shadow-md: 0px 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+body {
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-main);
+    transition: background-color 0.3s ease, color 0.3s ease;
+    overflow-x: hidden;
+}
+
+/* Glassmorphism Classes */
+.glass-panel {
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+}
+
+.main-wrapper {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* Sidebar Styling */
+.app-sidebar {
+    width: var(--sidebar-width);
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem 1rem;
+    z-index: 100;
+}
+
+.brand-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-left: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.brand-icon {
+    width: 42px;
+    height: 42px;
+    background: linear-gradient(135deg, #4318ff 0%, #868cbd 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.3rem;
+    box-shadow: 0 4px 15px rgba(67, 24, 255, 0.3);
+}
+
+.btn-compose {
+    background: linear-gradient(135deg, #4318ff 0%, #7551ff 100%);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 0.85rem 1.2rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 8px 20px rgba(67, 24, 255, 0.25);
+    transition: all 0.2s ease;
+    margin-bottom: 1.5rem;
+}
+
+.btn-compose:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 25px rgba(67, 24, 255, 0.35);
+    color: white;
+}
+
+.nav-section-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    margin: 1rem 0 0.5rem 0.75rem;
+}
+
+.nav-link-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.7rem 0.85rem;
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    margin-bottom: 2px;
+}
+
+.nav-link-item:hover, .nav-link-item.active {
+    background-color: var(--primary-light);
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.nav-link-item i {
+    font-size: 1.1rem;
+    margin-right: 12px;
+}
+
+.badge-count {
+    background: var(--primary-color);
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 20px;
+}
+
+/* Header Navbar */
+.main-header {
+    height: 75px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.75rem;
+}
+
+.search-container {
+    position: relative;
+    width: 420px;
+}
+
+.search-input {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 30px;
+    padding: 0.6rem 1.2rem 0.6rem 2.75rem;
+    color: var(--text-main);
+    width: 100%;
+    transition: all 0.2s ease;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.search-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+}
+
+.account-selector {
+    border-radius: var(--radius-md);
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    padding: 0.4rem 0.8rem;
+    color: var(--text-main);
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+/* Content View Body */
+.content-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.page-content {
+    flex: 1;
+    padding: 1.5rem 1.75rem;
+    overflow-y: auto;
+}
+
+/* Email Item Cards */
+.email-card {
+    background: var(--bg-surface);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.25rem;
+    margin-bottom: 8px;
+    border: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.email-card:hover {
+    transform: translateX(4px);
+    border-color: var(--primary-color);
+    box-shadow: var(--shadow-sm);
+}
+
+.email-card.unread {
+    background: var(--bg-surface);
+    border-left: 4px solid var(--primary-color);
+    font-weight: 600;
+}
+
+.star-icon {
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+
+.star-icon.starred, .star-icon:hover {
+    color: var(--accent-star);
+    transform: scale(1.2);
+}
+
+.user-avatar-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6c757d, #495057);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.email-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.email-subject {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text-main);
+}
+
+.email-snippet {
+    color: var(--text-secondary);
+    font-weight: 400;
+    font-size: 0.88rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.email-tag {
+    font-size: 0.75rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+/* Category Filter Tabs */
+.category-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1.25rem;
+}
+
+.cat-tab {
+    padding: 0.6rem 1.25rem;
+    border-radius: 30px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.cat-tab:hover, .cat-tab.active {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+/* Undo Send Toast */
+.undo-toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1b2559;
+    color: white;
+    padding: 0.85rem 1.75rem;
+    border-radius: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    z-index: 2000;
+}
+
+/* AI Assistant Panel */
+.ai-panel {
+    background: linear-gradient(135deg, rgba(67, 24, 255, 0.05) 0%, rgba(117, 81, 255, 0.08) 100%);
+    border: 1px solid rgba(67, 24, 255, 0.2);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Floating Real-Time Chat */
+.floating-chat-btn {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4318ff, #7551ff);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    box-shadow: 0 10px 25px rgba(67, 24, 255, 0.4);
+    cursor: pointer;
+    z-index: 1500;
+}

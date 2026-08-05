@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Email Management System | Gmail & Outlook AI Platform</title>
+    
+    <!-- Bootstrap 5 CSS & JS Bundle -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Custom CSS Design System -->
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+
+<div class="main-wrapper">
+
+    <!-- 1. LEFT SIDEBAR -->
+    <aside class="app-sidebar">
+        <div class="brand-header">
+            <div class="brand-icon">
+                <i class="bi bi-envelope-paper-heart-fill"></i>
+            </div>
+            <div>
+                <h5 class="fw-bold mb-0 text-main" style="letter-spacing: -0.5px;">SmartEmail</h5>
+                <small class="text-secondary fw-semibold">AI Mail System</small>
+            </div>
+        </div>
+
+        <button type="button" class="btn btn-compose" id="sidebarComposeBtn" data-bs-toggle="modal" data-bs-target="#composeModal" onclick="openComposeModal(event)">
+            <i class="bi bi-pencil-square fs-5"></i> Compose Email
+        </button>
+
+        <div class="nav-section-title">Mailboxes</div>
+        <div class="nav-link-item active" id="nav-inbox" onclick="loadEmails('INBOX')">
+            <span><i class="bi bi-inbox-fill text-primary"></i> Inbox</span>
+            <span class="badge-count" id="inboxBadge">0</span>
+        </div>
+        <div class="nav-link-item" id="nav-starred" onclick="loadEmails('STARRED')">
+            <span><i class="bi bi-star-fill text-warning"></i> Starred</span>
+        </div>
+        <div class="nav-link-item" id="nav-sent" onclick="loadEmails('SENT')">
+            <span><i class="bi bi-send-fill text-info"></i> Sent</span>
+        </div>
+        <div class="nav-link-item" id="nav-drafts" onclick="loadEmails('DRAFTS')">
+            <span><i class="bi bi-file-earmark-text-fill text-secondary"></i> Drafts</span>
+        </div>
+        <div class="nav-link-item" id="nav-scheduled" onclick="loadEmails('SCHEDULED')">
+            <span><i class="bi bi-clock-history text-purple" style="color: #7551ff;"></i> Scheduled</span>
+        </div>
+        <div class="nav-link-item" id="nav-spam" onclick="loadEmails('SPAM')">
+            <span><i class="bi bi-exclamation-octagon-fill text-danger"></i> Spam</span>
+        </div>
+        <div class="nav-link-item" id="nav-trash" onclick="loadEmails('TRASH')">
+            <span><i class="bi bi-trash-fill text-muted"></i> Trash</span>
+        </div>
+
+        <div class="nav-section-title">Folders & Categories</div>
+        <div class="nav-link-item" onclick="loadEmails('WORK')">
+            <span><i class="bi bi-folder-fill text-primary"></i> Work</span>
+        </div>
+        <div class="nav-link-item" onclick="loadEmails('PERSONAL')">
+            <span><i class="bi bi-folder-fill text-success"></i> Personal</span>
+        </div>
+        <div class="nav-link-item" onclick="loadEmails('FINANCE')">
+            <span><i class="bi bi-folder-fill text-warning"></i> Finance</span>
+        </div>
+        <div class="nav-link-item" onclick="loadEmails('COLLEGE')">
+            <span><i class="bi bi-folder-fill text-info"></i> College</span>
+        </div>
+
+        <div class="nav-section-title">Smart Tools</div>
+        <div class="nav-link-item" onclick="showAnalyticsView()">
+            <span><i class="bi bi-graph-up-arrow text-primary"></i> Analytics Dashboard</span>
+        </div>
+        <a href="/admin-portal/" class="nav-link-item text-decoration-none">
+            <span><i class="bi bi-shield-lock-fill text-danger"></i> Custom Admin Portal</span>
+        </a>
+        <a href="/api/docs/" target="_blank" class="nav-link-item text-decoration-none">
+            <span><i class="bi bi-code-square text-secondary"></i> REST API Specs</span>
+            <i class="bi bi-box-arrow-up-right small"></i>
+        </a>
+    </aside>
+
+    <!-- 2. CONTENT WRAPPER -->
+    <div class="content-wrapper">
+        
+        <!-- HEADER NAVBAR -->
+        <header class="main-header">
+            <div class="search-container">
+                <i class="bi bi-search search-icon"></i>
+                <input type="text" class="search-input" id="searchInput" placeholder="Search emails by sender, subject, keywords...">
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <!-- Connect Gmail Direct Login Button -->
+                <a href="/login/" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold text-decoration-none">
+                    <i class="bi bi-google text-danger me-1"></i> Connect Gmail
+                </a>
+
+                <!-- Account Switcher -->
+                <div class="dropdown">
+                    <button class="account-selector dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-envelope-at-fill me-1 text-primary"></i>
+                        <span id="currentAccountLabel">Gmail (Primary)</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                        <li><h6 class="dropdown-header">Switch Connected Accounts</h6></li>
+                        <li><a class="dropdown-item" href="#" onclick="switchAccount('Gmail', 'shivani.dev@gmail.com')"><i class="bi bi-google text-danger me-2"></i> Gmail (shivani.dev@gmail.com)</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="switchAccount('Outlook', 'shivani@outlook.com')"><i class="bi bi-microsoft text-primary me-2"></i> Outlook (shivani@outlook.com)</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="switchAccount('Yahoo', 'shivani@yahoo.com')"><i class="bi bi-badge-yr text-purple me-2"></i> Yahoo (shivani@yahoo.com)</a></li>
+                    </ul>
+                </div>
+
+                <!-- Dark / Light Theme Toggle -->
+                <button class="btn btn-outline-secondary border-0 rounded-circle" id="themeToggleBtn" title="Toggle Light/Dark Theme">
+                    <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+                </button>
+
+                <!-- User Profile Badge (Clickable to Edit) -->
+                <div class="d-flex align-items-center gap-2" style="cursor: pointer;" data-bs-toggle="modal" data-bs-target="#editProfileModal" title="Click to Edit Profile">
+                    <div class="user-avatar-circle" id="headerUserAvatar" style="background: linear-gradient(135deg, #4318ff, #7551ff);">U</div>
+                    <div class="d-none d-md-block">
+                        <div class="fw-bold mb-0 leading-tight" id="headerUserName">User</div>
+                        <span class="badge bg-success-subtle text-success" id="headerUserRole" style="font-size: 0.7rem;">Active</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN PAGE CONTENT -->
+        <main class="page-content">
+
+            <!-- A. EMAIL LIST VIEW -->
+            <div id="emailListView">
+                <!-- Category Tabs -->
+                <div class="category-tabs">
+                    <button class="cat-tab active" onclick="loadEmails(currentFolder, '')"><i class="bi bi-grid-fill me-1"></i> All</button>
+                    <button class="cat-tab" onclick="loadEmails(currentFolder, 'IMPORTANT')"><i class="bi bi-lightning-charge-fill me-1 text-primary"></i> Important</button>
+                    <button class="cat-tab" onclick="loadEmails(currentFolder, 'SOCIAL')"><i class="bi bi-people-fill me-1 text-info"></i> Social</button>
+                    <button class="cat-tab" onclick="loadEmails(currentFolder, 'PROMOTIONS')"><i class="bi bi-tag-fill me-1 text-warning"></i> Promotions</button>
+                    <button class="cat-tab" onclick="loadEmails(currentFolder, 'SPAM')"><i class="bi bi-shield-exclamation me-1 text-danger"></i> Spam</button>
+                </div>
+
+                <!-- Email Items Container -->
+                <div id="emailListContainer">
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="mt-2 text-muted">Loading your emails...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- B. EMAIL DETAIL / THREADING VIEW -->
+            <div id="emailDetailView" style="display: none;">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <button class="btn btn-outline-secondary btn-sm" onclick="loadEmails(currentFolder)">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Inbox
+                    </button>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-primary btn-sm" onclick="useAIReplyInCompose()"><i class="bi bi-reply-fill me-1"></i> Reply</button>
+                        <button class="btn btn-outline-danger btn-sm" onclick="loadEmails('INBOX')"><i class="bi bi-trash-fill me-1"></i> Delete</button>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-4 rounded-4 mb-4">
+                    <h3 id="detailSubject" class="fw-bold mb-3"></h3>
+                    
+                    <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="user-avatar-circle" style="background: #4318ff;">U</div>
+                            <div>
+                                <div class="fw-bold" id="detailSender"></div>
+                                <div class="text-muted small">to <span id="detailRecipient"></span></div>
+                            </div>
+                        </div>
+                        <div class="text-muted small" id="detailDate"></div>
+                    </div>
+
+                    <div class="email-body-text fs-6 mb-4" id="detailBody" style="white-space: pre-wrap; line-height: 1.6;"></div>
+
+                    <div id="detailAttachments"></div>
+                </div>
+
+                <!-- Read Receipts Analytics Card -->
+                <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-body-tertiary">
+                    <h6 class="fw-bold mb-2 text-primary"><i class="bi bi-eye-fill me-2"></i>Read Receipt & Tracking Analytics</h6>
+                    <div class="row g-3 text-center">
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">Times Opened</small>
+                            <span class="fs-5 fw-bold text-dark" id="detailOpenCount">0</span>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">Last Opened Time</small>
+                            <span class="fs-6 fw-semibold text-dark" id="detailLastOpened">Never</span>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">Client Device & IP</small>
+                            <span class="fs-6 fw-semibold text-dark" id="detailDevice">Web Browser</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Assistant Panel -->
+                <div class="ai-panel">
+                    <h5 class="fw-bold text-primary mb-2"><i class="bi bi-robot me-2"></i>AI Email Assistant Tools</h5>
+                    <p class="text-secondary small mb-3">Leverage built-in AI models to generate replies, summarize threads, adjust tone, or translate messages.</p>
+                    
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <button class="btn btn-sm btn-primary" onclick="runAIAction('generate_reply')"><i class="bi bi-magic me-1"></i> Generate AI Reply</button>
+                        <button class="btn btn-sm btn-info text-white" onclick="runAIAction('summarize')"><i class="bi bi-card-text me-1"></i> Summarize Thread</button>
+                        <button class="btn btn-sm btn-success" onclick="runAIAction('correct_grammar')"><i class="bi bi-check2-circle me-1"></i> Correct Grammar</button>
+                        
+                        <!-- Tone Dropdown -->
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-sliders me-1"></i> Rewrite Tone
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" onclick="runAIAction('rewrite_tone', 'formal')">Formal / Professional</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="runAIAction('rewrite_tone', 'friendly')">Friendly & Casual</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="runAIAction('rewrite_tone', 'concise')">Concise & Direct</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="runAIAction('rewrite_tone', 'persuasive')">Persuasive</a></li>
+                            </ul>
+                        </div>
+
+                        <!-- Translation Dropdown -->
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-translate me-1"></i> Translate
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" onclick="runAIAction('translate', 'Spanish')">Spanish (Español)</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="runAIAction('translate', 'French')">French (Français)</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="runAIAction('translate', 'German')">German (Deutsch)</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="runAIAction('translate', 'Hindi')">Hindi (हिंदी)</a></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- AI Result Output -->
+                    <div id="aiResultBox" style="display: none;" class="p-3 bg-white rounded-3 border">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold text-primary small">AI Generated Output:</span>
+                            <button class="btn btn-xs btn-primary py-0" onclick="useAIReplyInCompose()">Use as Reply</button>
+                        </div>
+                        <div id="aiResultContent"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- C. ANALYTICS DASHBOARD VIEW -->
+            <div id="analyticsView" style="display: none;">
+                <h4 class="fw-bold mb-3 text-main"><i class="bi bi-speedometer2 text-primary me-2"></i>Email Analytics & Storage Dashboard</h4>
+                
+                <!-- Counter Cards -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-2">
+                        <div class="glass-panel p-3 text-center rounded-4">
+                            <small class="text-secondary fw-semibold">Total Emails</small>
+                            <h3 class="fw-bold text-primary mb-0" id="cntTotal">0</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="glass-panel p-3 text-center rounded-4">
+                            <small class="text-secondary fw-semibold">Unread</small>
+                            <h3 class="fw-bold text-info mb-0" id="cntUnread">0</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="glass-panel p-3 text-center rounded-4">
+                            <small class="text-secondary fw-semibold">Sent</small>
+                            <h3 class="fw-bold text-success mb-0" id="cntSent">0</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="glass-panel p-3 text-center rounded-4">
+                            <small class="text-secondary fw-semibold">Drafts</small>
+                            <h3 class="fw-bold text-warning mb-0" id="cntDrafts">0</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="glass-panel p-3 text-center rounded-4">
+                            <small class="text-secondary fw-semibold">Spam</small>
+                            <h3 class="fw-bold text-danger mb-0" id="cntSpam">0</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="glass-panel p-3 text-center rounded-4">
+                            <small class="text-secondary fw-semibold">Starred</small>
+                            <h3 class="fw-bold text-warning mb-0" id="cntStarred">0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-7">
+                        <div class="glass-panel p-4 rounded-4">
+                            <h6 class="fw-bold mb-3"><i class="bi bi-graph-up text-primary me-2"></i>Emails Sent per Day</h6>
+                            <canvas id="dailySentChart" height="180"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="glass-panel p-4 rounded-4">
+                            <h6 class="fw-bold mb-3"><i class="bi bi-pie-chart text-info me-2"></i>Email Categories Breakdown</h6>
+                            <canvas id="categoryChart" height="180"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- D. CUSTOM ADMIN CONTROL PANEL VIEW -->
+            <div id="customAdminView" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h4 class="fw-bold mb-1 text-main"><i class="bi bi-shield-lock-fill text-danger me-2"></i>Custom Admin Control Center</h4>
+                        <p class="text-secondary small mb-0">Manage system users, update roles (Admin, User, Moderator), and monitor live SMTP server health.</p>
+                    </div>
+                    <button class="btn btn-sm btn-outline-primary" onclick="loadAdminUsers()"><i class="bi bi-arrow-clockwise me-1"></i> Refresh Users</button>
+                </div>
+
+                <!-- Admin Metrics Cards -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="glass-panel p-3 rounded-4 d-flex align-items-center gap-3">
+                            <div class="brand-icon bg-primary text-white" style="width: 48px; height: 48px; font-size: 1.5rem;">
+                                <i class="bi bi-people-fill"></i>
+                            </div>
+                            <div>
+                                <small class="text-secondary fw-semibold">Total System Users</small>
+                                <h4 class="fw-bold mb-0 text-main" id="adminUserCount">1</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="glass-panel p-3 rounded-4 d-flex align-items-center gap-3">
+                            <div class="brand-icon bg-success text-white" style="width: 48px; height: 48px; font-size: 1.5rem;">
+                                <i class="bi bi-check-circle-fill"></i>
+                            </div>
+                            <div>
+                                <small class="text-secondary fw-semibold">SMTP Connection Status</small>
+                                <h4 class="fw-bold mb-0 text-success">Healthy (Gmail TLS)</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="glass-panel p-3 rounded-4 d-flex align-items-center gap-3">
+                            <div class="brand-icon bg-warning text-white" style="width: 48px; height: 48px; font-size: 1.5rem;">
+                                <i class="bi bi-shield-check"></i>
+                            </div>
+                            <div>
+                                <small class="text-secondary fw-semibold">Security Enforcement</small>
+                                <h4 class="fw-bold mb-0 text-main">RBAC Active</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Users Management Table Card -->
+                <div class="glass-panel p-4 rounded-4">
+                    <h6 class="fw-bold mb-3 text-main"><i class="bi bi-person-lines-fill me-2 text-primary"></i>User Account & Role Management</h6>
+                    
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Email Address</th>
+                                    <th>System Role</th>
+                                    <th>Status</th>
+                                    <th>Date Joined</th>
+                                    <th>Change Role Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminUsersTableBody">
+                                <tr>
+                                    <td colspan="6" class="text-center py-4 text-muted">
+                                        <div class="spinner-border spinner-border-sm text-primary"></div> Loading users list...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<!-- 3. COMPOSE EMAIL MODAL -->
+<div class="modal fade" id="composeModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header border-0 bg-primary text-white rounded-top-4">
+                <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i>New Email Message</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="composeForm" onsubmit="submitComposeForm(event)">
+                {% csrf_token %}
+                <div class="modal-body p-4">
+                    <!-- Template Selector -->
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Use Reusable Template</label>
+                        <select class="form-select form-select-sm" onchange="applyTemplate(this.value)">
+                            <option value="">-- Choose Email Template --</option>
+                            <option value="1">Leave Request Template</option>
+                            <option value="2">Job Application Template</option>
+                            <option value="3">Meeting Invitation</option>
+                            <option value="4">Interview Follow-up</option>
+                            <option value="5">Thank You Note</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <input type="email" name="recipient" id="composeTo" class="form-control" placeholder="To: recipient@example.com" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <input type="text" name="subject" id="composeSubject" class="form-control" placeholder="Subject" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <textarea name="body" id="composeBody" class="form-control" rows="8" placeholder="Write your email here..." required></textarea>
+                    </div>
+
+                    <div class="row g-2 align-items-center mb-2">
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted mb-0"><i class="bi bi-paperclip"></i> File Attachments (PDF, DOCX, ZIP, Images)</label>
+                            <input type="file" name="attachments" class="form-control form-control-sm" multiple>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted mb-0"><i class="bi bi-calendar-event"></i> Schedule Send Date/Time</label>
+                            <input type="datetime-local" name="scheduled_at" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer border-0 p-3 bg-light rounded-bottom-4 justify-content-between">
+                    <button type="button" class="btn btn-outline-secondary" onclick="document.getElementById('composeForm').reset()">Clear</button>
+                    <div class="d-flex gap-2">
+                        <button type="submit" name="is_draft" value="true" class="btn btn-outline-primary">Save Draft</button>
+                        <button type="submit" class="btn btn-primary px-4 fw-bold"><i class="bi bi-send-fill me-1"></i> Send Email</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 3.5 DIRECT GMAIL CONNECT MODAL -->
+<div class="modal fade" id="gmailLoginModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header border-0 bg-danger text-white rounded-top-4">
+                <h5 class="modal-title fw-bold"><i class="bi bi-google me-2"></i>Connect Direct Gmail Account</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="gmailLoginForm" onsubmit="submitGmailLogin(event)">
+                {% csrf_token %}
+                <div class="modal-body p-4">
+                    <p class="text-secondary small mb-3">
+                        Sign in directly with your Gmail address and <strong>16-digit App Password</strong>. Live emails will be sent and synced using Google TLS SMTP.
+                    </p>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted">Gmail Address</label>
+                        <input type="email" id="gmailLoginEmail" class="form-control" placeholder="your.name@gmail.com" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted">Gmail App Password</label>
+                        <input type="password" id="gmailLoginPassword" class="form-control" placeholder="xxxx xxxx xxxx xxxx" required>
+                        <div class="form-text text-muted small mt-1">
+                            <i class="bi bi-info-circle"></i> Generate an App Password in your Google Account under <em>Security &gt; 2-Step Verification &gt; App Passwords</em>.
+                        </div>
+                    </div>
+
+                    <div id="gmailLoginAlert" class="alert alert-danger p-2 small mb-0" style="display: none;"></div>
+                </div>
+
+                <div class="modal-footer border-0 p-3 bg-light rounded-bottom-4 justify-content-between">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" id="gmailSubmitBtn" class="btn btn-danger px-4 fw-bold">
+                        <i class="bi bi-shield-check me-1"></i> Authenticate & Connect
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 3.6 EDIT PROFILE MODAL -->
+<div class="modal fade" id="editProfileModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header border-0 bg-primary text-white rounded-top-4">
+                <h5 class="modal-title fw-bold"><i class="bi bi-person-gear me-2"></i>Edit Profile & Account Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editProfileForm" onsubmit="submitProfileEdit(event)">
+                {% csrf_token %}
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted">Username / Display Name</label>
+                        <input type="text" id="editProfileUsername" class="form-control" placeholder="Enter your name or username" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted">Primary Email Address</label>
+                        <input type="email" id="editProfileEmail" class="form-control" placeholder="user@gmail.com" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted">System Role</label>
+                        <select id="editProfileRole" class="form-select">
+                            <option value="USER">User</option>
+                            <option value="ADMIN">Admin (Superuser)</option>
+                            <option value="MODERATOR">Moderator</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-footer border-0 p-3 bg-light rounded-bottom-4 justify-content-between">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4 fw-bold">
+                        <i class="bi bi-check-circle me-1"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 4. 10-SECOND UNDO SEND TOAST -->
+<div id="undoToast" class="undo-toast" style="display: none;">
+    <span>Email Sent. Undo sending in <strong id="undoTimerLabel">10</strong> seconds...</span>
+    <button class="btn btn-sm btn-warning fw-bold rounded-pill px-3" onclick="triggerUndoSend()"><i class="bi bi-arrow-counterclockwise"></i> UNDO SEND</button>
+</div>
+
+<!-- 5. REAL-TIME WEBSOCKETS CHAT WIDGET WINDOW -->
+<div id="chatWidgetWindow" class="chat-widget-window glass-panel rounded-4 shadow-lg" style="display: none; position: fixed; bottom: 90px; right: 25px; width: 360px; height: 480px; z-index: 2900; flex-direction: column; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.3);">
+    <div class="chat-header p-3 bg-primary text-white rounded-top-4 d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-chat-dots-fill fs-5"></i>
+            <div>
+                <h6 class="fw-bold mb-0">Live WebSockets Chat</h6>
+                <small id="wsConnectionStatus" style="font-size: 0.7rem; color: #a3e635;"><i class="bi bi-circle-fill" style="font-size: 0.5rem;"></i> Connecting...</small>
+            </div>
+        </div>
+        <button type="button" class="btn-close btn-close-white" onclick="toggleChatWidget()"></button>
+    </div>
+
+    <div id="chatMessagesBox" class="chat-messages p-3 flex-grow-1 overflow-y-auto d-flex flex-column gap-2" style="font-size: 0.85rem;">
+        <div class="text-center text-muted my-2 small">
+            <i class="bi bi-shield-lock me-1"></i> Real-time WebSockets Encrypted Channel
+        </div>
+    </div>
+
+    <div class="chat-footer p-2 border-top bg-light rounded-bottom-4">
+        <form id="chatForm" onsubmit="sendChatMessage(event)" class="d-flex gap-2">
+            <input type="text" id="chatInput" class="form-control form-control-sm rounded-pill" placeholder="Type a live message..." required>
+            <button type="submit" class="btn btn-sm btn-primary rounded-circle px-2.5">
+                <i class="bi bi-send-fill"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="floating-chat-btn" onclick="toggleChatWidget()" title="Open Real-time Live WebSockets Chat">
+    <i class="bi bi-chat-dots-fill"></i>
+</div>
+
+<!-- Toast Container -->
+<div id="toastContainer" class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 3000;"></div>
+
+<!-- Bootstrap 5 JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Main App JS -->
+<script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

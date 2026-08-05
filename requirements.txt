@@ -1,0 +1,13 @@
+Django>=6.0.0
+djangorestframework
+drf-spectacular
+django-cors-headers
+scikit-learn
+numpy
+Pillow
+celery
+redis
+channels
+daphne
+python-decouple
+gunicorn
