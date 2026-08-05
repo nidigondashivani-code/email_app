@@ -96,8 +96,8 @@ DB_HOST=aws-0-ap-south-1.pooler.supabase.com
 DB_PORT=5432
 
 # Email Credentials
-EMAIL_HOST_USER=nidigondashivani@gmail.com
-EMAIL_HOST_PASSWORD=zahh zawn bfpv mpdm
+EMAIL_HOST_USER=your mail
+EMAIL_HOST_PASSWORD= your password
 ```
 
 ```bash
